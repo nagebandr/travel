@@ -1,0 +1,133 @@
+@startuml
+' Составные уникальные ключи отмечены <<UK1>> — все поля с одной меткой
+' вместе образуют один UNIQUE-ключ.
+' Поля с <<PK>> в одной сущности образуют её первичный ключ.
+
+entity "Country" as country {
+  * id : integer <<PK>>
+  --
+  * name : varchar(100) <<UK>>
+}
+entity "City" as city {
+  * id : integer <<PK>>
+  --
+  * name : varchar(100) <<UK1>>
+  * country_id : integer <<FK>> <<UK1>>
+}
+entity "Airport" as airport {
+  * iata : varchar(3) <<PK>>
+  --
+  * name : varchar(100) <<UK1>>
+  * city_id : integer <<FK>> <<UK1>>
+}
+entity "Airline" as airline {
+  * id : integer <<PK>>
+  --
+  * name : varchar(100) <<UK>>
+}
+entity "FlightRoute" as flight_route {
+  * id : integer <<PK>>
+  --
+  * flight_no : varchar(20) <<UK>>
+  * airline_id : integer <<FK>>
+  * from_airport_iata : varchar(3) <<FK>>
+  * to_airport_iata : varchar(3) <<FK>>
+}
+entity "Flight" as flight {
+  * id : integer <<PK>>
+  --
+  * route_id : integer <<FK>> <<UK1>>
+  * departure_at : timestamp <<UK1>>
+  * arrival_at : timestamp
+  * base_price : numeric(10,2)
+}
+entity "User" as user {
+  * id : integer <<PK>>
+  --
+  * email : varchar(255) <<UK>>
+  * full_name : varchar(200)
+}
+entity "UserPhone" as user_phone {
+  * user_id : integer <<PK>> <<FK>>
+  * phone_kind : varchar(5) <<PK>>
+  --
+  * phone_number : varchar(50)
+}
+entity "Passenger" as passenger {
+  * id : integer <<PK>>
+  --
+  * passport : varchar(50) <<UK>>
+  * full_name : varchar(200)
+  * birth_date : date
+}
+entity "Order" as ord {
+  * id : integer <<PK>>
+  --
+  * order_number : varchar(30) <<UK>>
+  * user_id : integer <<FK>>
+  * created_at : timestamp
+  * status : varchar(20)
+}
+entity "Payment" as payment {
+  * id : integer <<PK>>
+  --
+  * order_id : integer <<FK>> <<UK>>
+  * external_id : varchar(100) <<UK>>
+  * method : varchar(50)
+  * paid_at : timestamp
+  * amount : numeric(10,2)
+}
+entity "Ticket" as ticket {
+  * id : integer <<PK>>
+  --
+  * order_id : integer <<FK>>
+  * passenger_id : integer <<FK>> <<UK1>>
+  * flight_id : integer <<FK>> <<UK1>>
+  * ticket_class : varchar(20)
+  * price : numeric(10,2)
+}
+entity "Hotel" as hotel {
+  * id : integer <<PK>>
+  --
+  * name : varchar(200) <<UK1>>
+  * city_id : integer <<FK>> <<UK1>>
+  * stars : smallint
+  * price_per_night : numeric(10,2)
+}
+entity "Stay" as stay {
+  * id : integer <<PK>>
+  --
+  * order_id : integer <<FK>>
+  * hotel_id : integer <<FK>>
+  * check_in : date
+  * check_out : date
+  * guests : integer
+}
+entity "Review" as review {
+  * id : integer <<PK>>
+  --
+  * user_id : integer <<FK>>
+  * hotel_id : integer <<FK>>
+  * rating : smallint
+  review_text : text
+  * reviewed_at : timestamp
+}
+
+country ||--o{ city
+city ||--o{ airport
+city ||--o{ hotel
+airline ||--o{ flight_route
+airport ||--o{ flight_route : "вылет"
+airport ||--o{ flight_route : "прилёт"
+flight_route ||--o{ flight
+user ||--o{ user_phone
+user ||--o{ ord
+ord ||--o| payment
+ord ||--o{ ticket
+passenger ||--o{ ticket
+flight ||--o{ ticket
+ord ||--o{ stay
+hotel ||--o{ stay
+user ||--o{ review
+hotel ||--o{ review
+@enduml
